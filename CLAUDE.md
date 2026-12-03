@@ -11,15 +11,17 @@ A class project. It plugs into a GitHub repo, catches production errors with Sen
 - Everything must stay on free tiers.
 
 ## Layout
-- `backend/` FastAPI service (webhook endpoint started)
+- `backend/` FastAPI service: Sentry webhook, dedupe, workflow trigger, Discord (`app/healer.py`)
 - `dashboard/` React app (not built yet)
 - `demo-app/` product-reviews FastAPI app with a planted bug; the tool's test target. It is a git submodule (own repo `selfheal-demo-app`). Commit inside it, then commit the updated pointer here.
 - `docs/` project docs; `docs/planted-bugs.md` is the answer key. Do not read it when acting as the fixing agent.
-- `.selfheal/` example config, rules, and workflow for a connected repo
+- `.selfheal/` example config, rules, and workflow for a connected repo (protected; the installable versions are in `templates/`)
+- `templates/` drop-in files per language (`python/`, `node/`, `java/`) plus `common/` (workflow + `selfheal.py`); `install.sh` copies them into a repo
 
 ## Run and test
 - Demo app: `cd demo-app && uv venv --clear .venv && uv pip install -p .venv -r requirements-dev.txt && .venv/bin/uvicorn app.main:app --reload`; tests: `.venv/bin/pytest`
 - Backend: `cd backend && uv venv --clear .venv && uv pip install -p .venv -r requirements-dev.txt`; run: `.venv/bin/uvicorn app.main:app --reload --port 8001`; tests: `.venv/bin/pytest`
+- Templates: `uv run --no-project --with pytest --with pyyaml pytest templates/tests`
 - Dashboard: not built yet (will be `npm test` in `dashboard/`)
 
 ## Rules
