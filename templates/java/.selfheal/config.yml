@@ -1,0 +1,25 @@
+# Self-healing tool settings for this repo.
+language: java
+language_version: "21"
+install_command: ""
+test_command: mvn -B test
+# Gradle projects: test_command: ./gradlew test
+# A fix must add or change a test file matching one of these (* also matches folders).
+test_paths:
+  - src/test/*
+
+mode: approval            # approval: open a PR for a human to merge | auto-deploy: merge it when tests pass
+max_attempts_per_bug: 3   # the backend stops retrying a bug after this many tries
+
+agent: gemini             # gemini (free key) | claude-code (needs ANTHROPIC_API_KEY)
+agent_model: ""          # blank = default for the agent (gemini-3.5-flash-lite / claude-opus-5-5)
+
+# The agent's PR fails the check if it touches any of these.
+protected_files:
+  - .github/workflows/**
+  - .selfheal/**
+  - .env*
+  - pom.xml
+  - build.gradle*
+notifications:
+  channel: discord        # set the DISCORD_WEBHOOK_URL repo secret; leave it unset to turn this off
