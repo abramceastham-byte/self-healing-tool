@@ -34,7 +34,7 @@ uv venv .venv && uv pip install -p .venv -r requirements-dev.txt
 .venv/bin/uvicorn app.main:app --reload
 ```
 
-Open http://localhost:8000 and click around. One product is broken. Can you find which one, and what happens?
+Open http://localhost:8000 and use it like a shopper would: look at ratings and add a few reviews. At some point something breaks. Can you work out what triggers it?
 
 Also try the API docs at http://localhost:8000/docs (add a product, add reviews, get ratings).
 
@@ -49,7 +49,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 pytest
 ```
-Expected: 13 tests pass in `demo-app`, 6 in `backend`. The existing tests do **not** catch the planted bug. That's on purpose.
+Expected: 22 tests pass in `demo-app`, 23 in `backend`. The existing tests do **not** catch the planted bug. That's on purpose.
 
 ## 3. Watch the AI fix the bug (optional, ~10 min)
 This part runs in your own fork, so you use your own free Gemini key.
@@ -70,7 +70,7 @@ If you skip this part, you can look at the PRs the agent already opened: https:/
 Please post in the class thread, or open a GitHub Issue on this repo for each problem (that makes it easy for me to track fixes).
 
 1. **Setup:** Where did you get stuck? Was any step unclear or wrong for your OS?
-2. **Bug hunt:** Did you find the broken product? Was the error obvious?
+2. **Bug hunt:** Did you find what breaks and what triggers it? Was the error obvious?
 3. **AI fix:** If you ran part 3, did it work? Was the PR summary clear to a non-expert? Was the fix and test reasonable?
 4. **Usefulness:** Would you connect this to your own project? What would stop you?
 5. **Trust and safety:** What would you need to see before letting it auto-deploy a fix?
