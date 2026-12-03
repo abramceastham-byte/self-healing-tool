@@ -5,7 +5,10 @@ import os
 
 from fastapi import FastAPI, HTTPException, Request, Response
 
+from app.healer import Healer, format_details, settings_from_env
+
 app = FastAPI(title="Self-Heal Backend")
+HEALER = Healer()
 
 
 def signature_is_valid(body: bytes, signature: str | None) -> bool:
@@ -26,6 +29,7 @@ def extract_issue(payload: dict) -> dict | None:
     return {
         "issue_id": str(issue_id),
         "title": event.get("title") or issue.get("title") or "",
+        "details": format_details(event) if event else (issue.get("permalink") or ""),
     }
 
 
@@ -46,5 +50,6 @@ async def sentry_webhook(request: Request, response: Response):
     issue = extract_issue(payload)
     if issue is None:
         return {"accepted": False, "reason": "no issue in payload"}
+    result = HEALER.handle(issue, settings_from_env())
     response.status_code = 202
-    return {"accepted": True, **issue}
+    return {"accepted": True, "issue_id": issue["issue_id"], "title": issue["title"], **result}

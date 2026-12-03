@@ -49,11 +49,10 @@ def test_health(client):
 def test_valid_alert_is_accepted(client):
     res = post(client, ALERT)
     assert res.status_code == 202
-    assert res.json() == {
-        "accepted": True,
-        "issue_id": "12345",
-        "title": "ZeroDivisionError: division by zero",
-    }
+    body = res.json()
+    assert body["accepted"] is True
+    assert body["issue_id"] == "12345"
+    assert body["title"] == "ZeroDivisionError: division by zero"
 
 
 def test_bad_signature_rejected(client):
