@@ -27,7 +27,7 @@ your app ──error──▶ Sentry ──webhook──▶ backend (FastAPI)
 
 **Works**
 - `install.sh` adds the tool to a **Python, Node (JS/TS), or Java** repo.
-- Self-heal workflow: the agent writes a test and a fix, the guard script checks them, the tests run, and a PR is opened. Real runs produced PRs [#1](https://github.com/abramceastham-byte/selfheal-demo-app/pull/1), [#2](https://github.com/abramceastham-byte/selfheal-demo-app/pull/2), and [#3](https://github.com/abramceastham-byte/selfheal-demo-app/pull/3) in the demo repo.
+- Self-heal workflow: the agent writes a test and a fix, the guard script checks them, the tests run, and a PR is opened. Real runs produced PRs #1–#3 (first bug) and [#4](https://github.com/abramceastham-byte/selfheal-demo-app/pull/4) (the harder time-zone bug, using the installed tool) in the demo repo.
 - Gemini (free) or Claude Code as the agent: one line in `.selfheal/config.yml`.
 - Backend: verifies Sentry webhooks, skips duplicates, limits attempts per bug, starts the workflow, and posts to Discord.
 - Approval mode (a human merges) and auto-deploy mode (merges when tests pass).
@@ -38,8 +38,9 @@ your app ──error──▶ Sentry ──webhook──▶ backend (FastAPI)
 - The backend is not deployed, so Sentry → backend → workflow has only been tested with unit tests and mocked GitHub calls. The real fix runs so far were started by hand with the Sentry error details.
 
 **Known issues**
-- The new shared workflow (`templates/common/.github/workflows/self-heal.yml`) passes its unit tests and local checks but has not had a full run on GitHub yet. The old Python-only version ran successfully 3 times.
-- On the agent's PRs, the demo repo's separate "Test demo app" check shows as failed without running any jobs. The tests do run and pass inside the Self-heal workflow before the PR is opened.
+- Gemini's free tier has per-minute limits (15 requests, 250k input tokens), and a hard bug can hit them. Gemini CLI then quits, so the workflow waits 65 seconds and retries up to twice, keeping the work done so far.
+- GitHub doesn't start other workflows for PRs opened with the built-in Actions token, so the agent's PRs don't get the repo's separate "Test demo app" check. The tests do run and pass inside the Self-heal workflow before the PR is opened.
+- PR #4's fix treats old timestamps (saved without a time zone) as UTC, but they were saved in the server's local time. On a server that runs in UTC (like Railway) this makes no difference.
 - All three Gemini fixes returned `0` for a product with no reviews, which shows as a 0-star rating. The fix merged on Dec 3 returns "no rating" instead. PRs #1–#3 were closed so the planted bug stayed in place for testers. Agent fixes still need a human review.
 - Attempt counts and dedupe are kept in memory and reset when the backend restarts.
 - `docs/planted-bugs.md` (the answer key) still describes the first planted bug.

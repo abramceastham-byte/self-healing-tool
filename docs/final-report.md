@@ -56,6 +56,21 @@ uv venv .venv && uv pip install -p .venv -r requirements-dev.txt   # or python3 
 ![PR summary written by the agent](screenshots/pr3-summary.png)
 ![Files changed in the PR](screenshots/pr3-files.png)
 
+### Scenario 2b: The installed tool fixes the harder bug (Dec 8)
+- **Same user and goal**, with the demo app now connected through `install.sh` and the shared workflow.
+- **Steps:** I triggered Self-heal with the error and stack trace from Scenario 3 (below).
+- **Result:** [Run 48214438690](https://github.com/abramceastham-byte/selfheal-demo-app/actions/runs/48214438690) passed in about 2 minutes and opened [PR #4](https://github.com/abramceastham-byte/selfheal-demo-app/pull/4).
+  - Gemini found the real cause: new reviews are saved with a time zone and old ones without. It fixed both sides: a time-zone-aware cutoff, plus converting every stored date to UTC before comparing. This avoids the one-line fix that breaks the old data.
+  - It added a test that posts a review and then loads trending. That test fails without the fix.
+  - I checked the PR by hand: 23 tests pass, and trending returns 200 both on a fresh database and on a database made by the old code that mixes both date formats.
+  - What review found: old dates were saved in local time, but the fix treats them as UTC. They come out a few hours off, which makes no difference on a UTC server.
+  - The first two tries failed on Gemini's free per-minute limits. I changed the workflow to wait and retry, keeping partial work (see Section 5).
+- **Screenshots:** `docs/screenshots/selfheal-run.png`, `docs/screenshots/pr4-summary.png`, `docs/screenshots/pr4-files.png`
+
+![Successful Self-heal run](screenshots/selfheal-run.png)
+![PR #4 summary](screenshots/pr4-summary.png)
+![PR #4 files changed](screenshots/pr4-files.png)
+
 ### Scenario 3: A tester hunts the harder planted bug
 - **User:** a classmate testing the prototype (following `TESTING.md`).
 - **Goal:** use the demo store like a shopper and find what breaks.
@@ -111,6 +126,8 @@ See [`docs/requirements.md`](requirements.md): 20 functional and 5 non-functiona
 - **Gemini committed its own log folder** into the fix PR. I saw it in "Files changed" and added it to `.gitignore` (`7437dd4`). The new guard script also ignores agent leftovers.
 - **Gemini's fix was "correct" but the wrong design:** all three PRs returned `0` for a product with no reviews. The tests passed because Gemini wrote the test to match its own fix. I only noticed by reading the diff. A passing test does not make a fix right, which is why approval mode is the default.
 - **Claude made shell mistakes:** a `pkill` that killed its own shell, and `| head` cutting off the installer so files looked missing. Both showed up as confusing exit codes that it then traced back.
+- **Free-tier limits broke the first runs on the harder bug** (Dec 8). Run 1 hit 15 requests/minute and run 2 hit 250k input tokens/minute, and Gemini CLI quit both times instead of waiting. Reading the run logs showed this was a limit, not a code bug. A harder bug means more agent turns, so I added a wait-and-retry that keeps partial work. Run 3 passed.
+- **Gemini's harder fix was good but not perfect:** it treated old timestamps as UTC when they were saved in local time. Its own test didn't cover old data, so I only found this by testing a database made by the old code.
 - **Claude's estimates of finished work were optimistic.** Late in the project I found that a large amount of working code had never been committed. I fixed this with commits dated from my session logs (Section 6).
 
 **What I would do differently**
@@ -130,7 +147,8 @@ See [`docs/requirements.md`](requirements.md): 20 functional and 5 non-functiona
 | 2026-11-18 | I tested Ethan C.'s *Liner Notes* v1.0.0 | His 11 tests passed and all 20 features worked. Found that bad uploads crash with a 500 error, the demo button copies about 62k demo rows per visitor, and the demo is slow to start. | Posted the feedback in the class thread. |
 | 2026-12-03 | Me + Claude Code | Built the backend trigger, language templates, and installer. Tested the installer on sample Node (`node --test`), Python, and Java (Maven in Docker) repos. The guard rejected: no changes, no test added, and protected-file edits. Results: backend 23, templates 21, demo app 22 tests passing. | Fixed rename handling in the change check, the model default for Claude Code, and the test isolation from real GitHub calls (`fa9844b`, `1e17ad5`, `d2a550f`). |
 | 2026-12-03 | Me + Claude Code | Planted the harder bug. Checked it by hand: trending works, then a POST review, then trending returns 500. Checked that the naive fix still fails with the existing tests and that a correct fix (test first) passes 23 tests plus the guard. | `6d6e226` (demo repo), `0fca7ca` |
-| 2026-12-08 | Me | Re-ran all suites (22 / 23 / 21 passing). Reproduced the trending crash from a fresh database and took the screenshots in this report. | Updated the README, requirements, and this report. |
+| 2026-12-08 | Me | Re-ran all suites (22 / 23 / 21 passing). Ran `install.sh` on fresh Python, Node (pnpm), and Java (Gradle) sample repos: correct commands detected, and re-running keeps the user's config. Started the backend and sent it real signed webhooks: valid gives 202 `not_configured`, bad signature gives 401. Reproduced the trending crash and took the screenshots. | Updated the README, requirements, and this report. |
+| 2026-12-08 | Me | First full GitHub runs of the installed workflow on the harder bug. Runs 1 and 2: setup steps passed, but Gemini quit on free-tier per-minute limits. Run 3: passed and opened [PR #4](https://github.com/abramceastham-byte/selfheal-demo-app/pull/4). Checked PR #4 by hand: 23 tests pass, works on fresh and mixed-format databases, minor UTC/local-time issue. | Added wait-and-retry that keeps partial work ("Retry Gemini once after a rate-limit failure", "Keep partial Gemini work and retry twice on rate limits"). Left PR #4 open so testers can still find the bug. |
 
 ## 6. Note on commit history
 Commits are dated when the work was done. The Dec 3 work was committed on Dec 8 with its original Dec 3 times, taken from my Claude Code session logs, and split into one commit per change. I did not invent dates for any other work.
