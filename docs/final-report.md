@@ -132,7 +132,7 @@ See [`docs/requirements.md`](requirements.md): 20 functional and 5 non-functiona
 
 **What I would do differently**
 - Commit after every working step instead of in batches. My history has gaps (Nov 3 was committed all at once, and the Dec 3 work sat uncommitted for five days).
-- Run the real GitHub workflow after every big change. Unit tests passed for the new shared workflow, but only a real run proves it works.
+- Run the real GitHub workflow after every big change. The new shared workflow passed all its unit tests, but its first real run found the rate-limit failures that unit tests could never show.
 - Plan the scope down to what one person can build in a term before writing the architecture, not after.
 - Make the agent's prompt ask for the expected behavior from the user (for example, "what should show when there are no reviews?") instead of letting it pick one.
 
