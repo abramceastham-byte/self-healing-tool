@@ -2,17 +2,18 @@
 
 Thanks for testing! This is a **prototype**. Here's what works today and how to try it in about 15 minutes.
 
-**Spoiler warning:** `docs/planted-bugs.md` is the answer key for the demo app's bug. Please try to find the bug yourself before you read it.
+**Spoiler warning:** don't read `docs/final-report.md` (Scenario 3) before you try to find the bug yourself.
 
 ## What it does
 The full tool watches a GitHub repo for production errors, has an AI agent write a failing test and a fix, and opens a pull request with a plain-language summary.
 
-**Works in this release**
+**Works now**
 - `demo-app/`: a small product-reviews web app with one planted bug.
-- `backend/`: receives Sentry webhooks and checks their signature.
-- The **Self-heal** GitHub Action in the demo app repo: you give it an error, an AI agent (Gemini) writes a test and a fix, a guard script blocks edits to protected files, the tests run, and a PR is opened.
+- `install.sh`: adds the tool to a Python, Node, or Java repo.
+- The **Self-heal** GitHub Action: you give it an error, an AI agent (Gemini, or Claude Code) writes a test and a fix, a guard script blocks edits to protected files, the tests run, and a PR is opened.
+- `backend/`: receives Sentry webhooks, skips duplicates, limits attempts, starts the Action, and posts to Discord (unit-tested, not deployed).
 
-**Not built yet:** Sentry is not wired to the Action (you type the error in by hand), and there's no deploy, rollback, notifications, database, or dashboard.
+**Not built yet:** rollback, the database, the dashboard, and Slack/email. The backend isn't deployed, so in part 3 you type the error in by hand.
 
 ## Requirements
 - Git and Python 3.11+ (3.12 recommended)
